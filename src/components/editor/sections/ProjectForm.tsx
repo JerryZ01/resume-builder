@@ -6,7 +6,6 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableItem } from '../SortableItem';
 import type { ProjectItem, SectionData } from '@/types/resume';
-import { useState, useEffect, useRef } from 'react';
 
 interface ProjectFormProps {
   sectionId: string;
@@ -16,26 +15,6 @@ interface ProjectFormProps {
 const EMPTY_PROJECT: ProjectItem = {
   name: '', role: '', startDate: '', endDate: '', descriptions: [''], link: '',
 };
-
-function DescInput({ value, onBlur }: { value: string; onBlur: (v: string) => void }) {
-  const [local, setLocal] = useState(value);
-  const focusedRef = useRef(false);
-
-  useEffect(() => {
-    if (!focusedRef.current) setLocal(value);
-  }, [value]);
-
-  return (
-    <input
-      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-      value={local}
-      onChange={(e) => setLocal(e.target.value)}
-      onFocus={() => { focusedRef.current = true; }}
-      onBlur={(e) => { focusedRef.current = false; if (e.target.value !== value) onBlur(e.target.value); }}
-      placeholder="负责..."
-    />
-  );
-}
 
 export function ProjectForm({ sectionId, data }: ProjectFormProps) {
   const updateSection = useResumeStore((s) => s.updateSection);
@@ -131,7 +110,12 @@ export function ProjectForm({ sectionId, data }: ProjectFormProps) {
                           >
                             ⠿
                           </span>
-                          <DescInput value={desc} onBlur={(v) => updateDescription(index, descIndex, v)} />
+                          <input
+                            className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            value={desc}
+                            onChange={(e) => updateDescription(index, descIndex, e.target.value)}
+                            placeholder="负责..."
+                          />
                           <button
                             className="text-xs text-red-400 hover:text-red-600 px-1"
                             onClick={() => removeDescription(index, descIndex)}

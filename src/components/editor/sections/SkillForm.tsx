@@ -2,33 +2,10 @@
 
 import { useResumeStore } from '@/store/resume-store';
 import type { SkillData, SectionData } from '@/types/resume';
-import { useState, useEffect, useRef } from 'react';
 
 interface SkillFormProps {
   sectionId: string;
   data: SkillData;
-}
-
-function BlurInput({ value, onBlur, className, placeholder }: {
-  value: string; onBlur: (v: string) => void; className?: string; placeholder?: string;
-}) {
-  const [local, setLocal] = useState(value);
-  const focusedRef = useRef(false);
-
-  useEffect(() => {
-    if (!focusedRef.current) setLocal(value);
-  }, [value]);
-
-  return (
-    <input
-      className={className}
-      value={local}
-      onChange={(e) => setLocal(e.target.value)}
-      onFocus={() => { focusedRef.current = true; }}
-      onBlur={(e) => { focusedRef.current = false; if (e.target.value !== value) onBlur(e.target.value); }}
-      placeholder={placeholder}
-    />
-  );
 }
 
 export function SkillForm({ sectionId, data }: SkillFormProps) {
@@ -76,20 +53,20 @@ export function SkillForm({ sectionId, data }: SkillFormProps) {
       {data.categories.map((cat, catIndex) => (
         <div key={catIndex} className="mb-4 pb-4 border-b border-gray-100 last:border-b-0">
           <div className="flex justify-between items-center mb-2">
-            <BlurInput
+            <input
               className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
               value={cat.name}
-              onBlur={(v) => updateCategoryName(catIndex, v)}
+              onChange={(e) => updateCategoryName(catIndex, e.target.value)}
               placeholder="分类名称（如：前端、后端、工具）"
             />
             <button className="text-xs text-red-400 hover:text-red-600 ml-2" onClick={() => removeCategory(catIndex)}>删除分类</button>
           </div>
           {cat.items.map((item, itemIndex) => (
             <div key={itemIndex} className="flex gap-1 mb-1 ml-2">
-              <BlurInput
+              <input
                 className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                 value={item}
-                onBlur={(v) => updateSkillItem(catIndex, itemIndex, v)}
+                onChange={(e) => updateSkillItem(catIndex, itemIndex, e.target.value)}
                 placeholder="技能名称"
               />
               <button className="text-xs text-red-400 hover:text-red-600 px-1" onClick={() => removeSkillItem(catIndex, itemIndex)}>✕</button>

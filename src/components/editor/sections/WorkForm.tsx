@@ -6,7 +6,6 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableItem } from '../SortableItem';
 import type { WorkItem, SectionData } from '@/types/resume';
-import { useState, useEffect, useRef } from 'react';
 
 interface WorkFormProps {
   sectionId: string;
@@ -16,26 +15,6 @@ interface WorkFormProps {
 const EMPTY_WORK: WorkItem = {
   company: '', position: '', startDate: '', endDate: '', descriptions: [''],
 };
-
-function DescInput({ value, onBlur }: { value: string; onBlur: (v: string) => void }) {
-  const [local, setLocal] = useState(value);
-  const focusedRef = useRef(false);
-
-  useEffect(() => {
-    if (!focusedRef.current) setLocal(value);
-  }, [value]);
-
-  return (
-    <input
-      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-      value={local}
-      onChange={(e) => setLocal(e.target.value)}
-      onFocus={() => { focusedRef.current = true; }}
-      onBlur={(e) => { focusedRef.current = false; if (e.target.value !== value) onBlur(e.target.value); }}
-      placeholder="负责..."
-    />
-  );
-}
 
 export function WorkForm({ sectionId, data }: WorkFormProps) {
   const updateSection = useResumeStore((s) => s.updateSection);
@@ -130,7 +109,12 @@ export function WorkForm({ sectionId, data }: WorkFormProps) {
                           >
                             ⠿
                           </span>
-                          <DescInput value={desc} onBlur={(v) => updateDescription(index, descIndex, v)} />
+                          <input
+                            className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            value={desc}
+                            onChange={(e) => updateDescription(index, descIndex, e.target.value)}
+                            placeholder="负责..."
+                          />
                           <button
                             className="text-xs text-red-400 hover:text-red-600 px-1"
                             onClick={() => removeDescription(index, descIndex)}

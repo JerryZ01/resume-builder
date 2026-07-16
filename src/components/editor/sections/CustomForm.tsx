@@ -3,7 +3,6 @@
 import { FormField } from '../FormField';
 import { useResumeStore } from '@/store/resume-store';
 import type { CustomData, CustomItem, SectionData } from '@/types/resume';
-import { useState, useEffect, useRef } from 'react';
 
 interface CustomFormProps {
   sectionId: string;
@@ -13,26 +12,6 @@ interface CustomFormProps {
 const EMPTY_CUSTOM_ITEM: CustomItem = {
   subtitle: '', startDate: '', endDate: '', descriptions: [''],
 };
-
-function DescInput({ value, onBlur }: { value: string; onBlur: (v: string) => void }) {
-  const [local, setLocal] = useState(value);
-  const focusedRef = useRef(false);
-
-  useEffect(() => {
-    if (!focusedRef.current) setLocal(value);
-  }, [value]);
-
-  return (
-    <input
-      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
-      value={local}
-      onChange={(e) => setLocal(e.target.value)}
-      onFocus={() => { focusedRef.current = true; }}
-      onBlur={(e) => { focusedRef.current = false; if (e.target.value !== value) onBlur(e.target.value); }}
-      placeholder="描述..."
-    />
-  );
-}
 
 export function CustomForm({ sectionId, data }: CustomFormProps) {
   const updateSection = useResumeStore((s) => s.updateSection);
@@ -95,7 +74,12 @@ export function CustomForm({ sectionId, data }: CustomFormProps) {
             <label className="block text-sm font-medium text-gray-700 mb-1">描述</label>
             {item.descriptions.map((desc, descIndex) => (
               <div key={descIndex} className="flex gap-1 mb-1">
-                <DescInput value={desc} onBlur={(v) => updateDescription(index, descIndex, v)} />
+                <input
+                  className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  value={desc}
+                  onChange={(e) => updateDescription(index, descIndex, e.target.value)}
+                  placeholder="描述..."
+                />
                 <button
                   className="text-xs text-red-400 hover:text-red-600 px-1"
                   onClick={() => removeDescription(index, descIndex)}
