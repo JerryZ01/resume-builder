@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Resume {
+  id         String      @id @default(uuid())
+  name       String
+  templateId String      @default("modern-simple")
+  theme      String      @default("{\"colorScheme\":\"blue\",\"spacing\":\"standard\",\"font\":\"default\"}")
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  sections   Section[]
+  applications Application[]
+
+  @@map("resumes")
+}
+
+model Section {
+  id       String  @id @default(uuid())
+  resumeId String
+  type     String
+  visible  Boolean @default(true)
+  order    Int
+  data     String
+  resume   Resume  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@map("sections")
+}
+
+model Application {
+  id       String   @id @default(uuid())
+  resumeId String
+  company  String
+  position String
+  date     DateTime @default(now())
+  status   String   @default("pending")
+  notes    String   @default("")
+  resume   Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@map("applications")
+}
